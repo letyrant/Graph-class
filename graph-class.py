@@ -3,7 +3,7 @@ import json
 import html
 import graphviz
 import IPython.display
-import os
+
  
  
 class Graphe():
@@ -332,7 +332,7 @@ class Graphe():
  
         """
         var = [arrive]
-        while var[-1] != depart:
+        while var[-1] != depart: # il aurait été possible de faire cela avec dict_solution fournit par djikstra  pour ne recherché que les sommets atteignables depuis depart
             var.append(pred[var[-1]])
         return var[::-1]
  
@@ -400,7 +400,7 @@ class Graphe():
             sommets_rouges, arcs_rouges = set(), set()
         else:
             sommets_rouges = set(Graphe.chemin(pred, depart, arrive)) # construit l'ensemble des sommets du chemins entre depart et arrivé grace à la fonction statique chemin
-            arcs_rouges = {(pred[v], v) for v in sommets_rouges if v != depart} # Construit un dictionnaire donc les keys sont les arcs
+            arcs_rouges = {(pred[v], v) for v in sommets_rouges if v != depart} # Construit un set de tuples 
  
         dot = graphviz.Digraph(self.nom) # Construit un objet graph graphviz.Digraph:  Directed graph source code in the DOT language.
  
@@ -465,7 +465,7 @@ class Graphe():
             sommets_rouges, arcs_rouges = set(), set()
         else:
             sommets_rouges = set(Graphe.chemin(pred, depart, arrive)) # construit l'ensemble des sommets du chemins entre depart et arrivé
-            arcs_rouges = {(pred[v], v) for v in sommets_rouges if v != depart} # Construit un dictionnaire donc les keys sont les arcs
+            arcs_rouges = {(pred[v], v) for v in sommets_rouges if v != depart} # Construit un set de tuples 
         
             
         dot = graphviz.Digraph(self.nom,filename=f"{nom_fichier}.gv",format="svg") # Construit un objet graph graphviz.Digraph:  Directed graph source code in the DOT language.
@@ -600,7 +600,8 @@ class Graphe():
  
         Returns
         -------
-        None.
+        str
+            Le rapport HTML, sur plusieurs lignes.
             La page est affichée dans le notebook par
             IPython.display.display ; elle n'est pas renvoyée.
         
@@ -742,7 +743,26 @@ class Sommet():
         return isinstance(autre, Sommet) and self.nom == autre.nom
  
     def __hash__(self):
-        """Hash cohérent avec __eq__ (permet de mettre un Sommet dans un set et permet de vérifier l'egalité entre 2 sommets)."""
+        """Hash pour __eq__ (permet de mettre un Sommet dans un set et permet de vérifier l'egalité entre 2 sommets).
+        
+        Exemple :  
+        
+        g1 = Graphe("g1")
+        g1.ajouter_arc("A", "B", 2)
+
+        g2 = Graphe("g2")
+        g2.ajouter_arc("B", "C", 5)
+
+        S1 = set(g1.sommet.values())
+        S2 = set(g2.sommet.values())
+
+        Permet de calculer S1 & S2 (intersection) et S1 | S2 (union) et S1 - S2 (difference)
+
+        
+        Returns
+        -------
+        int
+            Hash du nom du sommet."""
         return hash(self.nom)
  
     def __repr__(self):
